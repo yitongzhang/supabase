@@ -16,12 +16,6 @@ export const configKeys = {
     ['projects', projectRef, 'disk-breakdown'] as const,
   diskUtilization: (projectRef: string | undefined) =>
     ['projects', projectRef, 'disk-utilization'] as const,
-  projectCreationPostgresVersions: (
-    organizationSlug: string | undefined,
-    cloudProvider: string,
-    dbRegion: string
-  ) =>
-    ['projects', organizationSlug, cloudProvider, dbRegion, 'available-creation-versions'] as const,
   projectUnpausePostgresVersions: (projectRef: string | undefined) =>
     ['projects', projectRef, 'available-unpause-versions'] as const,
   diskAutoscaleConfig: (projectRef: string | undefined) =>

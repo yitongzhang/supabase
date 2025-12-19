@@ -27,7 +27,7 @@ import {
 import { queryParamsToObject } from '../Reports.utils'
 import { ReportWidgetProps, ReportWidgetRendererProps } from '../ReportWidget'
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from 'react-simple-maps'
-import { COUNTRY_LAT_LON } from 'components/interfaces/ProjectCreation/ProjectCreation.constants'
+import { COUNTRY_LAT_LON } from 'lib/geo-constants'
 import { BASE_PATH } from 'lib/constants'
 import { geoCentroid } from 'd3-geo'
 import {
