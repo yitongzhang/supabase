@@ -23,7 +23,6 @@ import {
   TableRow,
 } from 'ui/src/components/shadcn/ui/table'
 import { APIKeyRow } from './APIKeyRow'
-import { CreateSecretAPIKeyDialog } from './CreateSecretAPIKeyDialog'
 
 interface LastSeenData {
   [hash: string]: { timestamp: number; relative: string }
@@ -130,7 +129,7 @@ export const SecretAPIKeys = () => {
       <FormHeader
         title="Secret keys"
         description="These API keys allow privileged access to your project's APIs. Use in servers, functions, workers or other backend components of your application."
-        actions={<CreateSecretAPIKeyDialog />}
+        actions={null}
       />
 
       {!canReadAPIKeys && !isLoadingPermissions ? (
