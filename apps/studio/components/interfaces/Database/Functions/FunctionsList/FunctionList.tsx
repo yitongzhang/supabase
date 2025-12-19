@@ -1,15 +1,12 @@
 import { PermissionAction } from '@supabase/shared-types/out/constants'
 import { includes, noop, sortBy } from 'lodash'
-import { Copy, Edit, Edit2, FileText, MoreVertical, Trash } from 'lucide-react'
+import { FileText, MoreVertical, Trash } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 
-import { SIDEBAR_KEYS } from 'components/layouts/ProjectLayout/LayoutSidebar/LayoutSidebarProvider'
 import { ButtonTooltip } from 'components/ui/ButtonTooltip'
 import { useAsyncCheckPermissions } from 'hooks/misc/useCheckPermissions'
 import { useSelectedProjectQuery } from 'hooks/misc/useSelectedProject'
-import { useAiAssistantStateSnapshot } from 'state/ai-assistant-state'
-import { useSidebarManagerSnapshot } from 'state/sidebar-manager-state'
 import {
   Button,
   DropdownMenu,
@@ -28,8 +25,6 @@ interface FunctionListProps {
   isLocked: boolean
   returnTypeFilter: string[]
   securityFilter: string[]
-  duplicateFunction: (fn: any) => void
-  editFunction: (fn: any) => void
   deleteFunction: (fn: any) => void
   functions: DatabaseFunction[]
 }
@@ -40,15 +35,11 @@ const FunctionList = ({
   isLocked,
   returnTypeFilter,
   securityFilter,
-  duplicateFunction = noop,
-  editFunction = noop,
   deleteFunction = noop,
   functions,
 }: FunctionListProps) => {
   const router = useRouter()
   const { data: selectedProject } = useSelectedProjectQuery()
-  const aiSnap = useAiAssistantStateSnapshot()
-  const { openSidebar } = useSidebarManagerSnapshot()
 
   const filteredFunctions = (functions ?? []).filter((x) => {
     const matchesName = includes(x.name.toLowerCase(), filterString.toLowerCase())
@@ -104,15 +95,9 @@ const FunctionList = ({
         return (
           <TableRow key={x.id}>
             <TableCell className="truncate">
-              <Button
-                type="text"
-                className="text-link-table-cell text-sm disabled:opacity-100 disabled:no-underline p-0 hover:bg-transparent title"
-                disabled={isLocked || !canUpdateFunctions}
-                onClick={() => editFunction(x)}
-                title={x.name}
-              >
+              <p className="text-sm text-foreground" title={x.name}>
                 {x.name}
-              </Button>
+              </p>
             </TableCell>
             <TableCell className="table-cell">
               <p
@@ -157,60 +142,17 @@ const FunctionList = ({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent side="left" className="w-52">
                         {isApiDocumentAvailable && (
-                          <DropdownMenuItem
-                            className="space-x-2"
-                            onClick={() => router.push(`/project/${projectRef}/api?rpc=${x.name}`)}
-                          >
-                            <FileText size={14} />
-                            <p>Client API docs</p>
-                          </DropdownMenuItem>
+                          <>
+                            <DropdownMenuItem
+                              className="space-x-2"
+                              onClick={() => router.push(`/project/${projectRef}/api?rpc=${x.name}`)}
+                            >
+                              <FileText size={14} />
+                              <p>Client API docs</p>
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                          </>
                         )}
-                        <DropdownMenuSeparator />
-                        <DropdownMenuItem className="space-x-2" onClick={() => editFunction(x)}>
-                          <Edit2 size={14} />
-                          <p>Edit function</p>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="space-x-2"
-                          onClick={() => {
-                            openSidebar(SIDEBAR_KEYS.AI_ASSISTANT)
-                            aiSnap.newChat({
-                              name: `Update function ${x.name}`,
-                              initialInput: 'Update this function to do...',
-                              suggestions: {
-                                title:
-                                  'I can help you make a change to this function, here are a few example prompts to get you started:',
-                                prompts: [
-                                  {
-                                    label: 'Rename Function',
-                                    description: 'Rename this function to ...',
-                                  },
-                                  {
-                                    label: 'Modify Function',
-                                    description: 'Modify this function so that it ...',
-                                  },
-                                  {
-                                    label: 'Add Trigger',
-                                    description:
-                                      'Add a trigger for this function that calls it when ...',
-                                  },
-                                ],
-                              },
-                              sqlSnippets: [x.complete_statement],
-                            })
-                          }}
-                        >
-                          <Edit size={14} />
-                          <p>Edit function with Assistant</p>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          className="space-x-2"
-                          onClick={() => duplicateFunction(x)}
-                        >
-                          <Copy size={14} />
-                          <p>Duplicate function</p>
-                        </DropdownMenuItem>
-                        <DropdownMenuSeparator />
                         <DropdownMenuItem className="space-x-2" onClick={() => deleteFunction(x)}>
                           <Trash size={14} className="text-destructive" />
                           <p>Delete function</p>
