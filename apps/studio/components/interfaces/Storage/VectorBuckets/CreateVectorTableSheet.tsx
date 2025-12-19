@@ -33,8 +33,10 @@ import {
 } from 'ui'
 import { Admonition } from 'ui-patterns'
 import { FormItemLayout } from 'ui-patterns/form/FormItemLayout/FormItemLayout'
-import { inverseValidBucketNameRegex } from '../CreateBucketModal.utils'
 import { useS3VectorsWrapperInstance } from './useS3VectorsWrapperInstance'
+
+// Regex for validating vector table names (based on S3 naming rules)
+const inverseValidTableNameRegex = /[^A-Za-z0-9_!\-.*'() &$@=;:+,?]/
 
 const isStagingLocal = process.env.NEXT_PUBLIC_ENVIRONMENT !== 'prod'
 
@@ -66,13 +68,13 @@ const FormSchema = z.object({
     )
     .superRefine((name, ctx) => {
       if (!BUCKET_INDEX_NAME_REGEX.test(name)) {
-        const [match] = name.match(inverseValidBucketNameRegex) ?? []
+        const [match] = name.match(inverseValidTableNameRegex) ?? []
         ctx.addIssue({
           path: [],
           code: z.ZodIssueCode.custom,
           message: !!match
-            ? `Bucket name cannot contain the "${match}" character`
-            : 'Bucket name contains an invalid special character',
+            ? `Table name cannot contain the "${match}" character`
+            : 'Table name contains an invalid special character',
         })
       }
     }),

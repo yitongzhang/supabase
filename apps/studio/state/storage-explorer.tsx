@@ -10,7 +10,7 @@ import { LOCAL_STORAGE_KEYS } from 'common'
 import {
   inverseValidObjectKeyRegex,
   validObjectKeyRegex,
-} from 'components/interfaces/Storage/CreateBucketModal.utils'
+} from 'components/interfaces/Storage/Storage.utils'
 import {
   STORAGE_BUCKET_SORT,
   STORAGE_ROW_STATUS,

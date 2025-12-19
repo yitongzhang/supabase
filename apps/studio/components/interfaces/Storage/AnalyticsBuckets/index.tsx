@@ -28,7 +28,6 @@ import { PageContainer } from 'ui-patterns/PageContainer'
 import { PageSection, PageSectionContent, PageSectionTitle } from 'ui-patterns/PageSection'
 import { GenericSkeletonLoader } from 'ui-patterns/ShimmeringLoader'
 import { EmptyBucketState } from '../EmptyBucketState'
-import { CreateBucketButton } from '../NewBucketButton'
 import { CreateAnalyticsBucketModal } from './CreateAnalyticsBucketModal'
 
 export const AnalyticsBuckets = () => {
@@ -95,7 +94,6 @@ export const AnalyticsBuckets = () => {
                 {hasNoBuckets ? (
                   <EmptyBucketState
                     bucketType="analytics"
-                    onCreateBucket={() => setVisible(true)}
                   />
                 ) : (
                   <div className="flex flex-col gap-y-4">
@@ -124,7 +122,6 @@ export const AnalyticsBuckets = () => {
                         onChange={(e) => setFilterString(e.target.value)}
                         icon={<Search />}
                       />
-                      <CreateBucketButton onClick={() => setVisible(true)} />
                     </div>
 
                     {isLoadingBuckets ? (

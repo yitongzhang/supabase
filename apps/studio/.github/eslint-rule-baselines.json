@@ -502,7 +502,6 @@
       "components/interfaces/Storage/AnalyticsBuckets/AnalyticsBucketDetails/index.tsx": 1,
       "components/interfaces/Storage/AnalyticsBuckets/AnalyticsBucketDetails/useAnalyticsBucketAssociatedEntities.tsx": 4,
       "components/interfaces/Storage/AnalyticsBuckets/CreateAnalyticsBucketModal.tsx": 1,
-      "components/interfaces/Storage/CreateBucketModal.tsx": 1,
       "components/interfaces/Storage/DeleteBucketModal.tsx": 1,
       "components/interfaces/Storage/ImportForeignSchemaDialog.tsx": 1,
       "components/interfaces/Storage/Storage.utils.ts": 7,

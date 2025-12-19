@@ -16,7 +16,6 @@ import { PageSection, PageSectionContent, PageSectionTitle } from 'ui-patterns/P
 import { GenericSkeletonLoader } from 'ui-patterns/ShimmeringLoader'
 import { TimestampInfo } from 'ui-patterns/TimestampInfo'
 import { EmptyBucketState } from '../EmptyBucketState'
-import { CreateBucketButton } from '../NewBucketButton'
 import { CreateVectorBucketDialog } from './CreateVectorBucketDialog'
 
 /**
@@ -78,7 +77,7 @@ export const VectorsBuckets = () => {
             {isSuccessBuckets && (
               <>
                 {bucketsList.length === 0 ? (
-                  <EmptyBucketState bucketType="vectors" onCreateBucket={() => setVisible(true)} />
+                  <EmptyBucketState bucketType="vectors" />
                 ) : (
                   <div className="flex flex-col gap-y-4">
                     <div className="py-0">
@@ -94,7 +93,6 @@ export const VectorsBuckets = () => {
                         icon={<Search />}
                       />
 
-                      <CreateBucketButton onClick={() => setVisible(true)} />
                     </div>
 
                     {isLoadingBuckets ? (
