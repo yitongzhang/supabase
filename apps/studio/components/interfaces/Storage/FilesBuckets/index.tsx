@@ -9,6 +9,7 @@ import { useProjectStorageConfigQuery } from 'data/config/project-storage-config
 import { usePaginatedBucketsQuery } from 'data/storage/buckets-query'
 import { IS_PLATFORM } from 'lib/constants'
 import { formatBytes } from 'lib/helpers'
+import { parseAsBoolean, useQueryState } from 'nuqs'
 import { useStorageExplorerStateSnapshot } from 'state/storage-explorer'
 import {
   Button,
@@ -24,6 +25,9 @@ import { Input } from 'ui-patterns/DataInputs/Input'
 import { PageContainer } from 'ui-patterns/PageContainer'
 import { PageSection, PageSectionContent } from 'ui-patterns/PageSection'
 import { GenericSkeletonLoader } from 'ui-patterns/ShimmeringLoader'
+import { CreateBucketModal } from '../CreateBucketModal'
+import { EmptyBucketState } from '../EmptyBucketState'
+import { CreateBucketButton } from '../NewBucketButton'
 import { STORAGE_BUCKET_SORT } from '../Storage.constants'
 import { BucketsTable } from './BucketsTable'
 
@@ -37,6 +41,11 @@ export const FilesBuckets = () => {
 
   const sortColumn = snap.sortBucket === STORAGE_BUCKET_SORT.ALPHABETICAL ? 'name' : 'created_at'
   const sortOrder = snap.sortBucket === STORAGE_BUCKET_SORT.ALPHABETICAL ? 'asc' : 'desc'
+
+  const [visible, setVisible] = useQueryState(
+    'new',
+    parseAsBoolean.withDefault(false).withOptions({ history: 'push', clearOnDefault: true })
+  )
 
   const { data } = useProjectStorageConfigQuery({ projectRef: ref }, { enabled: IS_PLATFORM })
   const {
@@ -93,11 +102,7 @@ export const FilesBuckets = () => {
             {isSuccessBuckets && (
               <>
                 {hasNoBuckets ? (
-                  <Admonition type="note" title="No storage buckets">
-                    <p className="!leading-normal text-sm">
-                      There are no storage buckets in this project yet.
-                    </p>
-                  </Admonition>
+                  <EmptyBucketState bucketType="files" onCreateBucket={() => setVisible(true)} />
                 ) : (
                   <>
                     <div className="flex flex-grow justify-between gap-x-2 items-center mb-4">
@@ -133,6 +138,7 @@ export const FilesBuckets = () => {
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </div>
+                      <CreateBucketButton onClick={() => setVisible(true)} />
                     </div>
 
                     <Card>
@@ -155,6 +161,7 @@ export const FilesBuckets = () => {
           </PageSectionContent>
         </PageSection>
       </PageContainer>
+      <CreateBucketModal open={visible} onOpenChange={setVisible} />
     </>
   )
 }
