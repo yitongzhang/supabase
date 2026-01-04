@@ -10,7 +10,7 @@ import { z } from 'zod'
 import { useFlag, useParams } from 'common'
 import { PLAN_DETAILS } from 'components/interfaces/DiskManagement/ui/DiskManagement.constants'
 import { Markdown } from 'components/interfaces/Markdown'
-import { extractPostgresVersionDetails } from 'lib/postgres-version'
+import { extractPostgresVersionDetails } from 'components/interfaces/ProjectCreation/PostgresVersionSelector'
 import { useDiskAttributesQuery } from 'data/config/disk-attributes-query'
 import {
   ProjectUpgradeTargetVersion,

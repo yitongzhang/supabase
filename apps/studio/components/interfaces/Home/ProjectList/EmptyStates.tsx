@@ -2,6 +2,7 @@ import { BoxPlus } from 'icons'
 import { Plus } from 'lucide-react'
 import Link from 'next/link'
 
+import { useIsFeatureEnabled } from 'hooks/misc/useIsFeatureEnabled'
 import { BASE_PATH } from 'lib/constants'
 import {
   Button,
@@ -83,12 +84,20 @@ export const LoadingCardView = () => {
 }
 
 export const NoProjectsState = ({ slug }: { slug: string }) => {
+  const projectCreationEnabled = useIsFeatureEnabled('projects:create')
+
   return (
     <EmptyStatePresentational
       icon={BoxPlus}
-      title="No projects"
-      description="There are no projects in this organization."
-    />
+      title="Create a project"
+      description="Launch a complete backend built on Postgres."
+    >
+      {projectCreationEnabled && (
+        <Button size="tiny" type="default" asChild icon={<Plus />}>
+          <Link href={`/new/${slug}`}>New project</Link>
+        </Button>
+      )}
+    </EmptyStatePresentational>
   )
 }
 

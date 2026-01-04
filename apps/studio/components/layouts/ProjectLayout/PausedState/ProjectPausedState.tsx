@@ -1,11 +1,18 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { PermissionAction } from '@supabase/shared-types/out/constants'
 import dayjs from 'dayjs'
 import { PauseCircle } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { z } from 'zod'
 
-import { useParams } from 'common'
+import { useFlag, useParams } from 'common'
+import {
+  extractPostgresVersionDetails,
+  PostgresVersionSelector,
+} from 'components/interfaces/ProjectCreation/PostgresVersionSelector'
 import AlertError from 'components/ui/AlertError'
 import { ButtonTooltip } from 'components/ui/ButtonTooltip'
 import { InlineLinkClassName } from 'components/ui/InlineLink'
@@ -18,7 +25,7 @@ import { useSelectedOrganizationQuery } from 'hooks/misc/useSelectedOrganization
 import { useSelectedProjectQuery } from 'hooks/misc/useSelectedProject'
 import { usePHFlag } from 'hooks/ui/useFlag'
 import { PROJECT_STATUS } from 'lib/constants'
-import { AWS_REGIONS } from 'shared-data'
+import { AWS_REGIONS, CloudProvider } from 'shared-data'
 import {
   Button,
   Card,
@@ -31,6 +38,8 @@ import {
   DialogHeader,
   DialogSection,
   DialogTitle,
+  Form_Shadcn_,
+  FormField_Shadcn_,
   Tooltip,
   TooltipContent,
   TooltipTrigger,
@@ -50,6 +59,7 @@ export const ProjectPausedState = ({ product }: ProjectPausedStateProps) => {
   const { data: selectedOrganization } = useSelectedOrganizationQuery()
   const { setProjectStatus } = useSetProjectStatus()
 
+  const showPostgresVersionSelector = useFlag('showPostgresVersionSelector')
   const enableProBenefitWording = usePHFlag('proBenefitWording')
 
   const region = Object.values(AWS_REGIONS).find((x) => x.code === project?.region)
@@ -99,13 +109,35 @@ export const ProjectPausedState = ({ product }: ProjectPausedStateProps) => {
     else setShowConfirmRestore(true)
   }
 
-  const onConfirmRestore = async () => {
+  const onConfirmRestore = async (values: z.infer<typeof FormSchema>) => {
     if (!project) {
       return toast.error('Unable to restore: project is required')
     }
 
-    restoreProject({ ref: project.ref })
+    if (!showPostgresVersionSelector) {
+      restoreProject({ ref: project.ref })
+    } else {
+      const { postgresVersionSelection } = values
+
+      const postgresVersionDetails = extractPostgresVersionDetails(postgresVersionSelection)
+
+      restoreProject({
+        ref: project.ref,
+        releaseChannel: postgresVersionDetails.releaseChannel,
+        postgresEngine: postgresVersionDetails.postgresEngine,
+      })
+    }
   }
+
+  const FormSchema = z.object({
+    postgresVersionSelection: z.string(),
+  })
+
+  const form = useForm<z.infer<typeof FormSchema>>({
+    resolver: zodResolver(FormSchema),
+    mode: 'onChange',
+    defaultValues: { postgresVersionSelection: '' },
+  })
 
   return (
     <>
@@ -245,17 +277,43 @@ export const ProjectPausedState = ({ product }: ProjectPausedStateProps) => {
         size="small"
         title="Resume this project"
         onCancel={() => setShowConfirmRestore(false)}
-        onConfirm={onConfirmRestore}
+        onConfirm={() => form.handleSubmit(onConfirmRestore)()}
         loading={isRestoring}
         confirmLabel="Resume"
         confirmLabelLoading="Resuming"
         cancelLabel="Cancel"
       >
-        <p className="text-sm">
-          {isFreePlan
-            ? 'Your project's data will be restored to when it was initially paused.'
-            : 'Your project's data will be restored and billing will resume based on compute size and hours active.'}
-        </p>
+        <div className={cn(showPostgresVersionSelector && 'flex flex-col gap-y-4')}>
+          <p className="text-sm">
+            {isFreePlan
+              ? 'Your project’s data will be restored to when it was initially paused.'
+              : 'Your project’s data will be restored and billing will resume based on compute size and hours active.'}
+          </p>
+          <Form_Shadcn_ {...form}>
+            <form onSubmit={form.handleSubmit(onConfirmRestore)}>
+              {showPostgresVersionSelector && (
+                <div className="space-y-2">
+                  <FormField_Shadcn_
+                    control={form.control}
+                    name="postgresVersionSelection"
+                    render={({ field }) => (
+                      <PostgresVersionSelector
+                        field={field}
+                        form={form}
+                        type="unpause"
+                        label="Postgres version"
+                        layout="vertical"
+                        dbRegion={region?.displayName ?? ''}
+                        cloudProvider={(project?.cloud_provider ?? 'AWS') as CloudProvider}
+                        organizationSlug={selectedOrganization?.slug}
+                      />
+                    )}
+                  />
+                </div>
+              )}
+            </form>
+          </Form_Shadcn_>
+        </div>
       </ConfirmationModal>
 
       <Dialog

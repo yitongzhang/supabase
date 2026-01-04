@@ -1,4 +1,4 @@
-import { Check, ChevronDown, PlusIcon } from 'lucide-react'
+import { Check, ChevronDown, Plus, PlusIcon } from 'lucide-react'
 import { useRouter } from 'next/router'
 import { ReactNode, useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -11,10 +11,12 @@ import {
 } from 'data/integrations/integrations.types'
 import { useOrgProjectsInfiniteQuery } from 'data/projects/org-projects-infinite-query'
 import { useProjectDetailQuery } from 'data/projects/project-detail-query'
+import { useIsFeatureEnabled } from 'hooks/misc/useIsFeatureEnabled'
 import { useSelectedOrganizationQuery } from 'hooks/misc/useSelectedOrganization'
 import { BASE_PATH } from 'lib/constants'
 import { openInstallGitHubIntegrationWindow } from 'lib/github'
 import { EMPTY_ARR } from 'lib/void'
+import Link from 'next/link'
 import {
   Badge,
   Button,
@@ -80,6 +82,7 @@ const ProjectLinker = ({
   mode,
 }: ProjectLinkerProps) => {
   const router = useRouter()
+  const projectCreationEnabled = useIsFeatureEnabled('projects:create')
 
   const [openProjectsDropdown, setOpenProjectsDropdown] = useState(false)
   const [openForeignProjectsComboBox, setOpenForeignProjectsComboBox] = useState(false)
@@ -254,6 +257,33 @@ const ProjectLinker = ({
                           : 'Choose Supabase Project'}
                       </div>
                     </Button>
+                  )
+                }}
+                renderActions={() => {
+                  return (
+                    projectCreationEnabled && (
+                      <CommandGroup_Shadcn_>
+                        <CommandItem_Shadcn_
+                          className="cursor-pointer w-full"
+                          onSelect={() => {
+                            setOpenProjectsDropdown(false)
+                            router.push(`/new/${selectedOrganization?.slug}`)
+                          }}
+                          onClick={() => setOpenProjectsDropdown(false)}
+                        >
+                          <Link
+                            href={`/new/${selectedOrganization?.slug}`}
+                            onClick={() => {
+                              setOpenProjectsDropdown(false)
+                            }}
+                            className="w-full flex items-center gap-2"
+                          >
+                            <Plus size={14} strokeWidth={1.5} />
+                            <p>Create a new project</p>
+                          </Link>
+                        </CommandItem_Shadcn_>
+                      </CommandGroup_Shadcn_>
+                    )
                   )
                 }}
               />
