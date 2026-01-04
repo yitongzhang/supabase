@@ -1,15 +1,21 @@
+import { PermissionAction } from '@supabase/shared-types/out/constants'
+import { Plus } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/router'
 import { Fragment, useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
 import { useFlag, useParams } from 'common'
+import { CreateReportModal } from 'components/interfaces/Reports/CreateReportModal'
 import { UpdateCustomReportModal } from 'components/interfaces/Reports/UpdateModal'
+import { ButtonTooltip } from 'components/ui/ButtonTooltip'
 import { useContentDeleteMutation } from 'data/content/content-delete-mutation'
 import { Content, useContentQuery } from 'data/content/content-query'
+import { useAsyncCheckPermissions } from 'hooks/misc/useCheckPermissions'
 import { useIsFeatureEnabled } from 'hooks/misc/useIsFeatureEnabled'
 import { useProfile } from 'lib/profile'
 import { Menu, cn } from 'ui'
+import { InnerSideBarEmptyPanel } from 'ui-patterns'
 import ConfirmationModal from 'ui-patterns/Dialogs/ConfirmationModal'
 import { ShimmeringLoader } from 'ui-patterns/ShimmeringLoader'
 import { ObservabilityMenuItem } from './ObservabilityMenuItem'
@@ -28,6 +34,15 @@ const ObservabilityMenu = () => {
   // b/c fly doesn't support storage
   const storageSupported = useIsFeatureEnabled('project_storage:all')
   const storageEnabled = storageReportEnabled && storageSupported
+
+  const { can: canCreateCustomReport } = useAsyncCheckPermissions(
+    PermissionAction.CREATE,
+    'user_content',
+    {
+      resource: { type: 'report', owner_id: profile?.id },
+      subject: { id: profile?.id },
+    }
+  )
 
   // Preserve date range query parameters when navigating
   const preservedQueryParams = useMemo(() => {
@@ -59,6 +74,7 @@ const ObservabilityMenu = () => {
   })
 
   const [deleteModalOpen, setDeleteModalOpen] = useState(false)
+  const [showNewReportModal, setShowNewReportModal] = useState(false)
   const [selectedReportToDelete, setSelectedReportToDelete] = useState<Content>()
   const [selectedReportToUpdate, setSelectedReportToUpdate] = useState<Content>()
 
@@ -183,31 +199,80 @@ const ObservabilityMenu = () => {
         </div>
       ) : (
         <div className="flex flex-col gap-y-6">
-          {reportMenuItems.length > 0 && (
-            <div className="mx-2">
-              <Menu.Group
-                title={
-                  <span className="flex w-full items-center justify-between relative h-6">
-                    <span className="uppercase font-mono">Custom Reports</span>
-                  </span>
-                }
-              />
-              {reportMenuItems.map((item) => (
-                <ObservabilityMenuItem
-                  key={item.id}
-                  item={item as any}
-                  pageKey={pageKey}
-                  onSelectEdit={() => {
-                    setSelectedReportToUpdate(item.report)
-                  }}
-                  onSelectDelete={() => {
-                    setSelectedReportToDelete(item.report)
-                    setDeleteModalOpen(true)
-                  }}
+          <div className="mx-2">
+            <Menu.Group
+              title={
+                <span className="flex w-full items-center justify-between relative h-6">
+                  <span className="uppercase font-mono">Custom Reports</span>
+                  {reportMenuItems.length > 0 && (
+                    <ButtonTooltip
+                      type="default"
+                      size="tiny"
+                      icon={<Plus />}
+                      disabled={!canCreateCustomReport}
+                      className="flex items-center justify-center h-6 w-6 absolute top-0 -right-1"
+                      onClick={() => {
+                        setShowNewReportModal(true)
+                      }}
+                      tooltip={{
+                        content: {
+                          side: 'bottom',
+                          text: !canCreateCustomReport
+                            ? 'You need additional permissions to create custom reports'
+                            : undefined,
+                        },
+                      }}
+                    />
+                  )}
+                </span>
+              }
+            />
+            {reportMenuItems.length === 0 ? (
+              <div className="px-2">
+                <InnerSideBarEmptyPanel
+                  title="No custom reports yet"
+                  description="Create and save custom reports to track your project metrics"
+                  actions={
+                    <ButtonTooltip
+                      type="default"
+                      icon={<Plus />}
+                      disabled={!canCreateCustomReport}
+                      onClick={() => {
+                        setShowNewReportModal(true)
+                      }}
+                      tooltip={{
+                        content: {
+                          side: 'bottom',
+                          text: !canCreateCustomReport
+                            ? 'You need additional permissions to create custom reports'
+                            : undefined,
+                        },
+                      }}
+                    >
+                      New custom report
+                    </ButtonTooltip>
+                  }
                 />
-              ))}
-            </div>
-          )}
+              </div>
+            ) : (
+              <>
+                {reportMenuItems.map((item) => (
+                  <ObservabilityMenuItem
+                    key={item.id}
+                    item={item as any}
+                    pageKey={pageKey}
+                    onSelectEdit={() => {
+                      setSelectedReportToUpdate(item.report)
+                    }}
+                    onSelectDelete={() => {
+                      setSelectedReportToDelete(item.report)
+                      setDeleteModalOpen(true)
+                    }}
+                  />
+                ))}
+              </>
+            )}
+          </div>
 
           {menuItems.map((item, idx) => (
             <Fragment key={idx}>
@@ -268,6 +333,12 @@ const ObservabilityMenu = () => {
               </div>
             </div>
           </ConfirmationModal>
+
+          <CreateReportModal
+            visible={showNewReportModal}
+            onCancel={() => setShowNewReportModal(false)}
+            afterSubmit={() => setShowNewReportModal(false)}
+          />
         </div>
       )}
     </Menu>
